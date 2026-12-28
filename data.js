@@ -4,6 +4,14 @@
 const CHANTIER = {
   titre: "Construction Lomé",
   devise: "FCFA",
+  // Photos du chantier : ajouter un groupe par visite (fichiers dans le dossier photos/)
+  photos: [
+    {
+      date: "28 décembre 2026",
+      legende: "Élévation des murs de l'étage",
+      images: Array.from({ length: 15 }, (_, i) => `photos/chantier-2026-12-${String(i + 1).padStart(2, "0")}.jpg`)
+    }
+  ],
   devis: [
     {
       nom: "Construction de l'étage",

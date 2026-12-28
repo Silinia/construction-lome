@@ -60,6 +60,17 @@
   .dfoot b{display:block;font-size:.95rem;color:var(--ink)}
   .dfoot .p b{color:var(--green)}.dfoot .r b{color:var(--amber)}
 
+  .sec-title{font-size:1.3rem;margin:30px 0 4px}
+  .ph-group{margin-bottom:22px}
+  .ph-group p{color:var(--muted);font-size:.88rem;margin-bottom:10px}
+  .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .gallery img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;cursor:pointer;background:var(--line)}
+  .lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:50}
+  .lb.open{display:flex}
+  .lb img{max-width:100%;max-height:88vh;object-fit:contain}
+  .lb button{position:absolute;background:rgba(255,255,255,.15);color:#fff;border:0;font-size:1.6rem;width:48px;height:48px;border-radius:50%;cursor:pointer}
+  .lb .x{top:14px;right:14px}.lb .pv{left:10px;top:50%}.lb .nx{right:10px;top:50%}
+  .lb .ct{position:absolute;bottom:16px;color:#ccc;font-size:.85rem}
   footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:30px}
   @media (max-width:420px){.cats{grid-template-columns:1fr}}
 </style>
@@ -86,7 +97,18 @@
   <section class="cats" id="cats"></section>
   <section id="liste"></section>
 
+  <h2 class="sec-title">Photos du chantier</h2>
+  <section id="photos"></section>
+
   <footer>Montants en <span id="dev"></span> · Mis à jour à chaque nouveau devis</footer>
+</div>
+
+<div class="lb" id="lb" onclick="if(event.target===this)closeLb()">
+  <button class="x" onclick="closeLb()" aria-label="Fermer">×</button>
+  <button class="pv" onclick="step(-1)" aria-label="Précédente">‹</button>
+  <img id="lbimg" alt="">
+  <button class="nx" onclick="step(1)" aria-label="Suivante">›</button>
+  <div class="ct" id="lbct"></div>
 </div>
 
 <script src="data.js"></script>
@@ -135,6 +157,23 @@
       <div class="dfoot"><div>Devis<b>${fmt(m)}</b></div><div class="p">Payé<b>${fmt(p)}</b></div><div class="r">Reste<b>${fmt(m - p)}</b></div></div>
     </article>`;
   }).join('');
+
+  // Galerie photos (plus récentes en premier)
+  const allImgs = [];
+  document.getElementById('photos').innerHTML = (D.photos || []).slice().reverse().map(g => `
+    <div class="ph-group"><p><b>${g.date}</b> · ${g.legende}</p><div class="gallery">
+      ${g.images.map(src => { allImgs.push(src); return `<img src="${src}" loading="lazy" alt="${g.legende}" onclick="openLb(${allImgs.length - 1})">`; }).join('')}
+    </div></div>`).join('');
+  let cur_i = 0;
+  const lb = document.getElementById('lb');
+  function show(){ document.getElementById('lbimg').src = allImgs[cur_i]; document.getElementById('lbct').textContent = `${cur_i + 1} / ${allImgs.length}`; }
+  function openLb(i){ cur_i = i; show(); lb.classList.add('open'); }
+  function closeLb(){ lb.classList.remove('open'); }
+  function step(d){ cur_i = (cur_i + d + allImgs.length) % allImgs.length; show(); }
+  document.addEventListener('keydown', e => { if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') closeLb(); if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+  let tx = 0; lb.addEventListener('touchstart', e => tx = e.touches[0].clientX);
+  lb.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); });
 </script>
 </body>
 </html>

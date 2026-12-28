@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suivi du chantier | Construction Lomé</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#1b1a17;--sand:#f4efe6;--card:#fff;--line:#e3dbcd;--muted:#6b655c;
+        --clay:#c4552d;--green:#2f7d4f;--green-bg:#e3f1e8;--amber:#b66b0e;--amber-bg:#fbefd9}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--sand);color:var(--ink);line-height:1.5}
+  h1,h2,h3{font-family:Archivo,sans-serif;line-height:1.15}
+  .wrap{max-width:860px;margin:0 auto;padding:24px 16px 60px}
+  header{margin-bottom:22px}
+  .tag{font-size:.75rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--clay)}
+  h1{font-size:clamp(1.7rem,6vw,2.4rem);font-weight:800;letter-spacing:-.02em;margin-top:4px}
+  .sub{color:var(--muted);font-size:.92rem;margin-top:4px}
+
+  .summary{background:var(--ink);color:var(--sand);border-radius:10px;padding:22px;margin-bottom:18px}
+  .summary .lbl{font-size:.8rem;color:#b8afa1;text-transform:uppercase;letter-spacing:.08em}
+  .big{font-family:Archivo;font-weight:800;font-size:clamp(1.8rem,8vw,2.6rem);margin:2px 0 14px}
+  .bar{height:12px;background:#3a3732;border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#e3a33b,#c4552d);border-radius:99px}
+  .pct{font-size:.85rem;color:#b8afa1;margin-top:6px}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+  .kpi{background:#2a2824;border-radius:8px;padding:12px}
+  .kpi b{display:block;font-family:Archivo;font-size:1.2rem}
+  .kpi.paid b{color:#8fd3a8}.kpi.rest b{color:#f2b766}
+
+  .cats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:26px}
+  .cat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .cat h3{font-size:.95rem;margin-bottom:6px}
+  .cat .row{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted)}
+  .cat .row b{color:var(--ink);font-weight:600}
+  .mini{height:6px;background:var(--line);border-radius:99px;margin-top:8px;overflow:hidden}
+  .mini i{display:block;height:100%;background:var(--clay)}
+
+  .devis{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:16px;overflow:hidden}
+  .dhead{padding:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:1px solid var(--line)}
+  .dhead h2{font-size:1.15rem}
+  .dhead small{color:var(--muted)}
+  .dtot{text-align:right;font-size:.85rem;color:var(--muted)}
+  .dtot b{display:block;font-family:Archivo;font-size:1.05rem;color:var(--ink)}
+  .group{padding:10px 16px 2px;font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:#faf7f1}
+  .line{padding:12px 16px;border-top:1px solid #f0ebe2}
+  .line:first-of-type{border-top:0}
+  .ltop{display:flex;justify-content:space-between;gap:10px;align-items:center}
+  .ltop span{font-weight:500}
+  .badge{font-size:.72rem;font-weight:600;padding:3px 8px;border-radius:99px;white-space:nowrap}
+  .ok{background:var(--green-bg);color:var(--green)}
+  .part{background:var(--amber-bg);color:var(--amber)}
+  .none{background:#f6dfd7;color:var(--clay)}
+  .lnums{display:flex;justify-content:space-between;font-size:.84rem;color:var(--muted);margin-top:4px;flex-wrap:wrap;gap:4px 12px}
+  .lnums b{color:var(--ink);font-weight:600}
+  .lnums .r b{color:var(--amber)}
+  .dfoot{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);background:#faf7f1}
+  .dfoot div{padding:12px 16px;font-size:.78rem;color:var(--muted)}
+  .dfoot b{display:block;font-size:.95rem;color:var(--ink)}
+  .dfoot .p b{color:var(--green)}.dfoot .r b{color:var(--amber)}
+
+  footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:30px}
+  @media (max-width:420px){.cats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="tag">Suivi du chantier</div>
+    <h1 id="titre">Construction Lomé</h1>
+    <p class="sub" id="sub"></p>
+  </header>
+
+  <section class="summary">
+    <div class="lbl">Coût global prévu</div>
+    <div class="big" id="total"></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="pct" id="pct"></div>
+    <div class="kpis">
+      <div class="kpi paid"><span class="lbl">Déjà payé</span><b id="paye"></b></div>
+      <div class="kpi rest"><span class="lbl">Reste à payer</span><b id="reste"></b></div>
+    </div>
+  </section>
+
+  <section class="cats" id="cats"></section>
+  <section id="liste"></section>
+
+  <footer>Montants en <span id="dev"></span> · Mis à jour à chaque nouveau devis</footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+  const D = CHANTIER, cur = D.devise;
+  const fmt = n => n.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g,' ') + ' ' + cur;
+  const sum = (arr, k) => arr.reduce((s, x) => s + x[k], 0);
+  const all = D.devis.flatMap(d => d.lignes);
+  const T = sum(all,'montant'), P = sum(all,'paye'), pc = T ? Math.round(P / T * 100) : 0;
+
+  document.getElementById('titre').textContent = D.titre;
+  document.getElementById('sub').textContent = `${D.devis.length} devis · ${all.length} postes`;
+  document.getElementById('total').textContent = fmt(T);
+  document.getElementById('paye').textContent = fmt(P);
+  document.getElementById('reste').textContent = fmt(T - P);
+  document.getElementById('bar').style.width = pc + '%';
+  document.getElementById('pct').textContent = pc + ' % du budget réglé';
+  document.getElementById('dev').textContent = cur;
+
+  // Totaux par catégorie
+  const cats = {};
+  all.forEach(l => { (cats[l.categorie] ??= {m:0,p:0}); cats[l.categorie].m += l.montant; cats[l.categorie].p += l.paye; });
+  document.getElementById('cats').innerHTML = Object.entries(cats).map(([c, v]) => `
+    <div class="cat"><h3>${c}</h3>
+      <div class="row">Prévu <b>${fmt(v.m)}</b></div>
+      <div class="row">Payé <b>${fmt(v.p)}</b></div>
+      <div class="row">Reste <b>${fmt(v.m - v.p)}</b></div>
+      <div class="mini"><i style="width:${v.m ? v.p / v.m * 100 : 0}%"></i></div>
+    </div>`).join('');
+
+  // Détail de chaque devis
+  const badge = l => l.paye >= l.montant ? '<span class="badge ok">Payé</span>'
+                   : l.paye > 0 ? '<span class="badge part">Partiel</span>'
+                   : '<span class="badge none">À payer</span>';
+  document.getElementById('liste').innerHTML = D.devis.map(d => {
+    const m = sum(d.lignes,'montant'), p = sum(d.lignes,'paye');
+    const key = l => l.lot || l.categorie;
+    const groups = [...new Set(d.lignes.map(key))];
+    return `<article class="devis">
+      <div class="dhead"><div><h2>${d.nom}</h2><small>${d.date}</small></div>
+        <div class="dtot">Total<b>${fmt(m)}</b></div></div>
+      ${groups.map(g => `<div class="group">${g}</div>` + d.lignes.filter(l => key(l) === g).map(l => `
+        <div class="line"><div class="ltop"><span>${l.libelle}</span>${badge(l)}</div>
+          <div class="lnums"><span>Devis <b>${fmt(l.montant)}</b></span><span>Payé <b>${fmt(l.paye)}</b></span>
+          ${l.montant > l.paye ? `<span class="r">Reste <b>${fmt(l.montant - l.paye)}</b></span>` : ''}</div></div>`).join('')).join('')}
+      <div class="dfoot"><div>Devis<b>${fmt(m)}</b></div><div class="p">Payé<b>${fmt(p)}</b></div><div class="r">Reste<b>${fmt(m - p)}</b></div></div>
+    </article>`;
+  }).join('');
+</script>
+</body>
+</html>
